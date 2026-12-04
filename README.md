@@ -355,6 +355,12 @@ teams-api get-messages --auto --email you@example.com --conversation-id "19:abc@
 # Newest-first order (API returns newest-first; default is oldest-first/chronological)
 teams-api get-messages --auto --email you@example.com --chat "General" --order newest-first
 
+# Watch for new messages (returns after timeoutSeconds or when messages arrive)
+teams-api watch-messages --auto --email you@example.com --chat "General" --timeout-seconds 60
+
+# Stream new messages as newline-delimited JSON until Ctrl+C
+teams-api watch-messages --auto --email you@example.com --chat "General" --follow | jq -r '.senderDisplayName + ": " + .content'
+
 # Send a message
 teams-api send-message --auto --email you@example.com --to "Jane Doe" --content "Hello!"
 teams-api send-message --auto --email you@example.com --chat "Design Review" --content "Status update"
@@ -568,6 +574,7 @@ All MCP tools accept an optional `format` parameter (`concise` or `detailed`). D
 | `teams_find_chats`         | Search chats by name or member                        |
 | `teams_search_messages`    | Search messages with sender, date, and scope filters  |
 | `teams_get_messages`       | Get messages from a conversation                      |
+| `teams_watch_messages`     | Watch for new messages (long-poll with resume cursor) |
 | `teams_send_message`       | Send a message to a conversation                      |
 | `teams_get_members`        | List members of a conversation                        |
 | `teams_get_transcript`     | Get a meeting transcript from a recorded conversation |

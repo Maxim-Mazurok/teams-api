@@ -17,6 +17,9 @@ import { TeamsClient } from "./teams-client.js";
 import { actions } from "./actions/definitions.js";
 import { formatOutput } from "./actions/formatters.js";
 import type { ActionParameter, OutputFormat } from "./actions/formatters.js";
+import { resolveWatchConversationId } from "./actions/watch-actions.js";
+import { watchMessages } from "./message-watcher.js";
+import type { WatchMessagesOptions } from "./message-watcher.js";
 import { serverInstructions } from "./server-instructions.js";
 import type {
   AutoLoginOptions,
@@ -213,6 +216,13 @@ for (const action of actions) {
     "Export output to file (default format: concise)",
   );
 
+  if (action.name === "watch-messages") {
+    command.option(
+      "--follow",
+      "Stream new messages as newline-delimited JSON until interrupted (Ctrl+C)",
+    );
+  }
+
   command.action(async (flags: Record<string, unknown>) => {
     const client = await createClient(flags as unknown as AuthFlags);
 
@@ -228,6 +238,37 @@ for (const action of actions) {
     if (action.name === "get-messages") {
       actionParameters.onProgress = (count: number) =>
         process.stderr.write(`\r  ${count} messages fetched...`);
+    }
+
+    // watch-messages --follow streams NDJSON until interrupted
+    if (action.name === "watch-messages" && flags.follow === true) {
+      const { conversationId, label } = await resolveWatchConversationId(
+        client,
+        actionParameters,
+      );
+      process.stderr.write(
+        `Watching "${label}" for new messages (Ctrl+C to stop)\n`,
+      );
+      const watchOptions: WatchMessagesOptions = {
+        since: actionParameters.since as string | undefined,
+        intervalMs: actionParameters.intervalMs as number | undefined,
+        maxEvents: actionParameters.maxEvents as number | undefined,
+        textOnly: actionParameters.textOnly as boolean | undefined,
+        onError: (error) =>
+          process.stderr.write(
+            `watch poll failed: ${(error as Error).message}\n`,
+          ),
+      };
+      for await (const batch of watchMessages(
+        client,
+        conversationId,
+        watchOptions,
+      )) {
+        for (const message of batch.messages) {
+          process.stdout.write(`${JSON.stringify(message)}\n`);
+        }
+      }
+      return;
     }
 
     // Determine output format

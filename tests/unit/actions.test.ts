@@ -124,8 +124,8 @@ beforeEach(() => {
 // ── Registry tests ───────────────────────────────────────────────────
 
 describe("action registry", () => {
-  it("should contain all 18 actions", () => {
-    expect(actions).toHaveLength(18);
+  it("should contain all 19 actions", () => {
+    expect(actions).toHaveLength(19);
   });
 
   it("should have unique names", () => {
@@ -162,6 +162,7 @@ describe("action registry", () => {
     expect(names).toContain("find-chats");
     expect(names).toContain("search-messages");
     expect(names).toContain("get-messages");
+    expect(names).toContain("watch-messages");
     expect(names).toContain("send-message");
     expect(names).toContain("edit-message");
     expect(names).toContain("delete-message");
@@ -3194,6 +3195,7 @@ describe("action registry (parametrized)", () => {
     "find-chats",
     "search-messages",
     "get-messages",
+    "watch-messages",
     "send-message",
     "edit-message",
     "delete-message",
