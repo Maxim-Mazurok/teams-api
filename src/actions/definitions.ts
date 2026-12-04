@@ -27,6 +27,7 @@ import {
   searchMessagesAction,
 } from "./search-actions.js";
 import { getMembers, whoami, getTranscript } from "./utility-actions.js";
+import { watchMessagesAction } from "./watch-actions.js";
 import { downloadFileAction } from "./file-actions.js";
 import { describeImageAction } from "./image-description-actions.js";
 
@@ -46,6 +47,7 @@ const actionRegistry = new Map<string, ActionDefinition>([
   ["find-chats", findChatsAction],
   ["search-messages", searchMessagesAction],
   ["get-messages", getMessages],
+  ["watch-messages", watchMessagesAction],
   ["send-message", sendMessage],
   ["edit-message", editMessageAction],
   ["delete-message", deleteMessageAction],

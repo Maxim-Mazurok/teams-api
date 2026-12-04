@@ -34,7 +34,7 @@ Channel posts have threads. To read replies under a specific post, call teams_ge
 
 ### Monitor a conversation for new messages
 
-Call teams_get_messages with chat: "Chat Name" and order: "newest-first" and limit: 10 to check recent activity.
+Call teams_watch_messages with chat: "Chat Name". It blocks until new messages arrive or timeoutSeconds elapses (default 30), then returns them with a cursor. Call again with since: "<cursor>" to continue watching — this is a long-poll, so do not add your own delay between calls. For a one-shot check of recent activity instead, call teams_get_messages with order: "newest-first" and limit: 10.
 
 ### Find out who is in a chat
 
